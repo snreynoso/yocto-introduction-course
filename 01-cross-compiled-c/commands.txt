@@ -1,0 +1,12 @@
+export CROSS_COMPILE=aarch64-linux-gnu-   # select the ARM64 cross compiler
+make clean                                # remove previous build outputs
+make                                      # build the lib and hello
+file hello libmessage.so                  # check both are ARM aarch64
+readelf -d hello                          # needs libmessage.so, RUNPATH $ORIGIN
+readelf -d libmessage.so                  # lib dependencies
+readelf -W --dyn-syms hello | grep message          # print_message UND (imported)
+readelf -W --dyn-syms libmessage.so | grep message  # print_message defined (exported)
+readelf -l hello | grep interpreter       # ARM64 dynamic loader
+
+# Optional, on the board (not run by the verifier):
+# ./hello
