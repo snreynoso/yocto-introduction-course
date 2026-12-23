@@ -1,0 +1,17 @@
+git clone --depth=1 --branch v2024.10 https://source.denx.de/u-boot/u-boot.git
+
+cd u-boot
+
+make O=build qemu_arm64_defconfig
+
+export CROSS_COMPILE=aarch64-linux-gnu-
+export ARCH=arm64
+
+make O=build -j$(nproc) 
+
+mkdir -p ../output
+cp build/u-boot.bin ../output/
+cd ../output
+
+qemu-system-aarch64 -machine virt,dumpdtb=qemu-virt.dtb -cpu cortex-a57 -nographic
+qemu-system-aarch64 -machine virt -cpu cortex-a57 -nographic -bios u-boot.bin
